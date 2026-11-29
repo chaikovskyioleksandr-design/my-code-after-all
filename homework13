@@ -1,0 +1,15 @@
+def bound(arr, target, upper):
+    lo, hi = 0, len(arr)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if arr[mid] < target or (upper and arr[mid] == target):
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+def count_occurrences(arr, target):
+    return bound(arr, target, True) - bound(arr, target, False)
+
+arr = sorted(map(int, input("Array: ").split()))
+print(count_occurrences(arr, int(input("Target: "))))
