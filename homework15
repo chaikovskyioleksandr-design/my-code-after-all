@@ -1,0 +1,50 @@
+INF = float("inf")
+
+
+class TreeNode:
+    __slots__ = ("val", "left", "right")
+
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def validate(node, low, high):
+    if node is None:
+        return True
+    val = node.val
+    if not (low < val < high):
+        return False
+    return validate(node.left, low, val) and validate(node.right, val, high)
+
+
+def is_valid_bst(root):
+    return validate(root, -INF, INF)
+
+
+def read_value(prompt, required):
+    while True:
+        text = input(prompt).strip()
+        if not text and not required:
+            return None
+        try:
+            return int(text)
+        except ValueError:
+            print("Please enter an integer.")
+
+
+def main():
+    print("Tree:")
+    root = TreeNode(read_value("Root = ", True))
+    left = read_value("Left = (Enter to skip) ", False)
+    right = read_value("Right = (Enter to skip) ", False)
+    if left is not None:
+        root.left = TreeNode(left)
+    if right is not None:
+        root.right = TreeNode(right)
+    print("Is the tree a valid BST:", is_valid_bst(root))
+
+
+if __name__ == "__main__":
+    main()
