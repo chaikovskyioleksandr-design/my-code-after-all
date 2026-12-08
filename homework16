@@ -1,0 +1,144 @@
+import heapq
+from collections import deque
+
+INF = float("inf")
+
+
+def bfs(graph, start):
+    visited = [False] * len(graph)
+    visited[start] = True
+    queue = deque([start])
+    popleft = queue.popleft
+    append = queue.append
+    order = []
+    while queue:
+        node = popleft()
+        order.append(node)
+        for neighbor in graph[node]:
+            if not visited[neighbor]:
+                visited[neighbor] = True
+                append(neighbor)
+    return order
+
+
+def dfs(graph, start):
+    visited = [False] * len(graph)
+    stack = [start]
+    order = []
+    while stack:
+        node = stack.pop()
+        if visited[node]:
+            continue
+        visited[node] = True
+        order.append(node)
+        stack.extend(reversed(graph[node]))
+    return order
+
+
+def dijkstra(graph, start, target):
+    dist = [INF] * len(graph)
+    parent = [-1] * len(graph)
+    dist[start] = 0
+    heap = [(0, start)]
+    pop = heapq.heappop
+    push = heapq.heappush
+    while heap:
+        d, node = pop(heap)
+        if d > dist[node]:
+            continue
+        if node == target:
+            break
+        for neighbor, weight in graph[node]:
+            new_dist = d + weight
+            if new_dist < dist[neighbor]:
+                dist[neighbor] = new_dist
+                parent[neighbor] = node
+                push(heap, (new_dist, neighbor))
+    if dist[target] == INF:
+        return None, []
+    path = []
+    node = target
+    while node != -1:
+        path.append(node)
+        node = parent[node]
+    path.reverse()
+    return dist[target], path
+
+
+def read_int(prompt, low=None, high=None):
+    while True:
+        try:
+            value = int(input(prompt))
+        except ValueError:
+            print("Please enter an integer.")
+            continue
+        if (low is not None and value < low) or (high is not None and value > high):
+            print("Value out of range.")
+            continue
+        return value
+
+
+def read_neighbors(prompt, n):
+    while True:
+        try:
+            neighbors = list(dict.fromkeys(int(p) for p in input(prompt).split()))
+        except ValueError:
+            print("Please enter integers separated by spaces.")
+            continue
+        if all(0 <= v < n for v in neighbors):
+            return neighbors
+        print(f"Vertices must be in range 0..{n - 1}.")
+
+
+def read_road(prompt, n):
+    while True:
+        try:
+            u, v, w = map(int, input(prompt).split())
+        except ValueError:
+            print("Please enter three integers: from to length.")
+            continue
+        if 0 <= u < n and 0 <= v < n and w >= 0:
+            return u, v, w
+        print(f"Vertices must be in range 0..{n - 1} and length must be non-negative.")
+
+
+def run_traversals():
+    print("=== BFS and DFS ===")
+    n = read_int("Number of vertices: ", 1)
+    graph = [read_neighbors(f"Neighbors of vertex {i} (space separated, Enter if none): ", n) for i in range(n)]
+    start = read_int(f"Start vertex (0..{n - 1}): ", 0, n - 1)
+    print()
+    print("Breadth-first search:")
+    print("\n".join(f"BFS visited: {v}" for v in bfs(graph, start)))
+    print()
+    print("Depth-first search:")
+    print("\n".join(f"DFS visited: {v}" for v in dfs(graph, start)))
+
+
+def run_dijkstra():
+    print()
+    print("=== Delivery route optimization (Dijkstra) ===")
+    n = read_int("Number of locations: ", 1)
+    m = read_int("Number of roads: ", 0)
+    graph = [[] for _ in range(n)]
+    for i in range(m):
+        u, v, w = read_road(f"Road {i + 1} (from to length): ", n)
+        graph[u].append((v, w))
+        graph[v].append((u, w))
+    start = read_int(f"Start location (0..{n - 1}): ", 0, n - 1)
+    target = read_int(f"Target location (0..{n - 1}): ", 0, n - 1)
+    distance, path = dijkstra(graph, start, target)
+    if distance is None:
+        print("No route exists between these locations.")
+    else:
+        print("Shortest distance:", distance)
+        print("Route:", " -> ".join(map(str, path)))
+
+
+def main():
+    run_traversals()
+    run_dijkstra()
+
+
+if __name__ == "__main__":
+    main()
